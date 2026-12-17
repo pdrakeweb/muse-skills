@@ -1,0 +1,6 @@
+name: esp32_esphome_memory
+title: ESP32 / ESPHome Memory Discipline
+description: Budget flash, static RAM, and heap for ESP32/ESP8266 ESPHome firmware; audit packages and components for hidden memory cost; keep production images lean with debug as an overlay; diagnose OTA handshake failures and dual-slot image mixups before flashing.
+category: Home
+include_in_prompt: false
+repository: https://github.com/pdrakeweb/muse-skills/tree/main/esp32_esphome_memory
