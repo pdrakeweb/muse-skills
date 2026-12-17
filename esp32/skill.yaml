@@ -1,0 +1,6 @@
+name: esp32
+title: ESP32 Family Firmware and Hardware
+description: Use for ESP32-family chips and boards, ESPHome, ESP-IDF, Arduino, GPIO strapping, power, radios coexistence, partitions OTA NVS, heap budgeting, flashing recovery, debugging, security, and RF placement.
+category: Home
+include_in_prompt: false
+repository: https://github.com/pdrakeweb/muse-skills/tree/main/esp32
