@@ -43,21 +43,43 @@ updates. The agent drives the update; compile, staging, and OTA
 commands execute on a build host reached over SSH, and the agent
 orchestrates preflight and verification against Home Assistant.
 
-Preflight — all must hold before starting, else stop and report:
+Preflight — all must hold before starting, else stop and report.
+These sanity checks are enforced by the update tool before any
+upload, not left to agent memory. The check list, the HA-state
+document schema the orchestrator collects, and the per-check result
+schema are one shared protocol definition: the build-host tool
+(Stage 1) and the later HA extension (Stage 2) must implement the
+exact same gates, not divergent copies. Any failed check stops the
+update before upload; degraded Bermuda and a missing rollback pair
+are waivable only by explicit owner decision recorded in the run.
 
 - Owner approval for this update, naming it.
-- Ceremony idle, no enrollment or calibration in progress, no HA
-  restart planned or in flight.
-- Station in proxy mode, advertising off, scanner present in Bermuda.
+- HA reachable with fresh state (minutes, not hours), ceremony idle,
+  no enrollment or calibration in progress, no HA restart planned or
+  in flight.
+- Station in proxy mode, advertising off, capture window off,
+  scanner present and all proxies active in Bermuda.
 - Wi-Fi BSSID is the expected nearby access point and RSSI is healthy
   (not a distant AP; see `heap-and-wifi.md` on fast_connect).
 - Heap largest block comfortably above the fragmentation-guard
-  threshold; heap min free in the tens of KB.
+  threshold, heap free and heap min free healthy, boot count and
+  reset reason sane.
 - Both images compiled in one session from the same `secrets.yaml`,
-  staged outside the shared build directory, with size guards and
-  SHA-256 hashes recorded. The two configs may share a build
-  directory name; the second compile overwrites the first image
-  there, so stage each image immediately after its compile.
+  staged outside the shared build directory, with role size guards
+  and SHA-256 hashes in a manifest whose build id, git head, and
+  proxy-then-capture sequence are verified against the staged files
+  before upload. The two configs may share a build directory name;
+  the second compile overwrites the first image there, so stage each
+  image immediately after its compile.
+- Rollback pair manifest available and passing the same manifest
+  checks, unless the owner explicitly accepted no rollback.
+- Target identity verified live: OTA port reachable, and an API
+  Noise handshake using the staged secrets succeeds against the
+  running image, with device name (and MAC when known) matching.
+  OTA encryption derives from the API key, so a build host holding a
+  stale secrets file produces images the station rejects at the OTA
+  handshake — and would break HA attach if they ever landed. The
+  handshake check catches that before upload.
 - Branch and commit verified on the build host before compiling;
   compile output paths verified from the compile log, not assumed
   from a previous ESPHome version's layout.
