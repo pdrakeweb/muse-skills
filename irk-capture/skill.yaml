@@ -1,0 +1,6 @@
+name: irk-capture
+title: IRK Capture Station Operations
+description: Use for a dual-mode ESP32 IRK capture station — Bluetooth proxy plus timed Identity Resolving Key capture for Home Assistant Private BLE enrollment; ceremony and wizard operation, slot-aware OTA updates from a build host, heap fragmentation, Wi-Fi fast_connect and API slot failure modes, approval and verification rules.
+category: Home
+include_in_prompt: false
+repository: https://github.com/pdrakeweb/muse-skills/tree/main/irk-capture
